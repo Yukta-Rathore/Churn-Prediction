@@ -1,0 +1,334 @@
+<html>
+<head>
+  <title>Churn Prediction</title>
+  <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/4.3.1/css/bootstrap.min.css">
+  <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.4.1/jquery.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.14.7/umd/popper.min.js"></script>
+  <script src="https://maxcdn.bootstrapcdn.com/bootstrap/4.3.1/js/bootstrap.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Syne:wght@600;800&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --bg: #0d0f14;
+      --surface: #14171f;
+      --card: #1a1e28;
+      --border: #2a2f3d;
+      --accent: #00e5ff;
+      --accent2: #ff4d6d;
+      --text: #e2e8f0;
+      --muted: #64748b;
+      --label: #94a3b8;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'DM Mono', monospace;
+      min-height: 100vh;
+      padding: 40px 20px;
+    }
+
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(0,229,255,0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0,229,255,0.03) 1px, transparent 1px);
+      background-size: 40px 40px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .container { position: relative; z-index: 1; max-width: 900px; }
+
+    .page-header {
+      margin-bottom: 40px;
+      padding-bottom: 24px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .page-header h1 {
+      font-family: 'Syne', sans-serif;
+      font-weight: 800;
+      font-size: 2rem;
+      letter-spacing: -0.5px;
+      color: var(--text);
+    }
+
+    .page-header h1 span { color: var(--accent); }
+
+    .page-header p {
+      color: var(--muted);
+      font-size: 0.8rem;
+      margin-top: 6px;
+      letter-spacing: 0.05em;
+    }
+
+    .form-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 32px;
+      margin-bottom: 24px;
+    }
+
+    .section-label {
+      font-family: 'Syne', sans-serif;
+      font-size: 0.65rem;
+      font-weight: 600;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .section-label::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
+
+    .fields-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: 16px;
+    }
+
+    .form-group { margin-bottom: 0; }
+
+    label {
+      font-size: 0.7rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--label);
+      margin-bottom: 6px;
+      display: block;
+    }
+
+    textarea.form-control {
+      background: var(--surface) !important;
+      border: 1px solid var(--border) !important;
+      border-radius: 6px !important;
+      color: var(--text) !important;
+      font-family: 'DM Mono', monospace !important;
+      font-size: 0.85rem !important;
+      padding: 10px 12px !important;
+      resize: none !important;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    textarea.form-control:focus {
+      border-color: var(--accent) !important;
+      box-shadow: 0 0 0 3px rgba(0, 229, 255, 0.1) !important;
+      outline: none !important;
+      background: var(--card) !important;
+    }
+
+    .submit-wrap {
+      margin-top: 28px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .btn-submit {
+      background: var(--accent);
+      color: #0d0f14;
+      border: none;
+      border-radius: 6px;
+      font-family: 'Syne', sans-serif;
+      font-weight: 700;
+      font-size: 0.8rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      padding: 12px 32px;
+      cursor: pointer;
+      transition: opacity 0.2s, transform 0.1s;
+    }
+
+    .btn-submit:hover { opacity: 0.85; transform: translateY(-1px); }
+    .btn-submit:active { transform: translateY(0); }
+
+    .submit-note {
+      font-size: 0.7rem;
+      color: var(--muted);
+    }
+
+    .output-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 32px;
+    }
+
+    .output-fields {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    .output-label {
+      font-size: 0.65rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--accent2);
+      margin-bottom: 6px;
+      display: block;
+    }
+
+    textarea.output-area {
+      background: var(--surface) !important;
+      border: 1px solid var(--border) !important;
+      border-radius: 6px !important;
+      color: var(--accent) !important;
+      font-family: 'DM Mono', monospace !important;
+      font-size: 0.9rem !important;
+      font-weight: 500 !important;
+      padding: 10px 12px !important;
+      resize: none !important;
+      width: 100%;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+
+    <div class="page-header">
+      <h1>Churn <span>Prediction</span></h1>
+      <p>// Enter customer data below to predict churn probability</p>
+    </div>
+
+    <div class="form-card">
+      <div class="section-label">Customer Features</div>
+
+      <form action="http://localhost:5000/" method="POST">
+        <div class="fields-grid">
+
+          <div class="form-group">
+            <label for="query1">Senior Citizen</label>
+            <textarea class="form-control" rows="1" id="query1" name="query1">{{query1}}</textarea>
+          </div>
+
+          <div class="form-group">
+            <label for="query2">Monthly Charges</label>
+            <textarea class="form-control" rows="1" id="query2" name="query2">{{query2}}</textarea>
+          </div>
+
+          <div class="form-group">
+            <label for="query3">Total Charges</label>
+            <textarea class="form-control" rows="1" id="query3" name="query3">{{query3}}</textarea>
+          </div>
+
+          <div class="form-group">
+            <label for="query4">Gender</label>
+            <textarea class="form-control" rows="1" id="query4" name="query4">{{query4}}</textarea>
+          </div>
+
+          <div class="form-group">
+            <label for="query5">Partner</label>
+            <textarea class="form-control" rows="1" id="query5" name="query5">{{query5}}</textarea>
+          </div>
+
+          <div class="form-group">
+            <label for="query6">Dependents</label>
+            <textarea class="form-control" rows="1" id="query6" name="query6">{{query6}}</textarea>
+          </div>
+
+          <div class="form-group">
+            <label for="query7">Phone Service</label>
+            <textarea class="form-control" rows="1" id="query7" name="query7">{{query7}}</textarea>
+          </div>
+
+          <div class="form-group">
+            <label for="query8">Multiple Lines</label>
+            <textarea class="form-control" rows="1" id="query8" name="query8">{{query8}}</textarea>
+          </div>
+
+          <div class="form-group">
+            <label for="query9">Internet Service</label>
+            <textarea class="form-control" rows="1" id="query9" name="query9">{{query9}}</textarea>
+          </div>
+
+          <div class="form-group">
+            <label for="query10">Online Security</label>
+            <textarea class="form-control" rows="1" id="query10" name="query10">{{query10}}</textarea>
+          </div>
+
+          <div class="form-group">
+            <label for="query11">Online Backup</label>
+            <textarea class="form-control" rows="1" id="query11" name="query11">{{query11}}</textarea>
+          </div>
+
+          <div class="form-group">
+            <label for="query12">Device Protection</label>
+            <textarea class="form-control" rows="1" id="query12" name="query12">{{query12}}</textarea>
+          </div>
+
+          <div class="form-group">
+            <label for="query13">Tech Support</label>
+            <textarea class="form-control" rows="1" id="query13" name="query13">{{query13}}</textarea>
+          </div>
+
+          <div class="form-group">
+            <label for="query14">Streaming TV</label>
+            <textarea class="form-control" rows="1" id="query14" name="query14">{{query14}}</textarea>
+          </div>
+
+          <div class="form-group">
+            <label for="query15">Streaming Movies</label>
+            <textarea class="form-control" rows="1" id="query15" name="query15">{{query15}}</textarea>
+          </div>
+
+          <div class="form-group">
+            <label for="query16">Contract</label>
+            <textarea class="form-control" rows="1" id="query16" name="query16">{{query16}}</textarea>
+          </div>
+
+          <div class="form-group">
+            <label for="query17">Paperless Billing</label>
+            <textarea class="form-control" rows="1" id="query17" name="query17">{{query17}}</textarea>
+          </div>
+
+          <div class="form-group">
+            <label for="query18">Payment Method</label>
+            <textarea class="form-control" rows="1" id="query18" name="query18">{{query18}}</textarea>
+          </div>
+
+          <div class="form-group">
+            <label for="query19">Tenure</label>
+            <textarea class="form-control" rows="1" id="query19" name="query19">{{query19}}</textarea>
+          </div>
+
+        </div>
+
+        <div class="submit-wrap">
+          <button type="submit" class="btn-submit" name="submit">Run Prediction</button>
+        </div>
+      </form>
+    </div>
+
+    <div class="output-card">
+      <div class="section-label">Prediction Output</div>
+      <div class="output-fields">
+        <div>
+          <span class="output-label">Result</span>
+          <textarea class="output-area" rows="2" id="comment" name="query6">{{output1}}</textarea>
+        </div>
+        <div>
+          <span class="output-label">Confidence</span>
+          <textarea class="output-area" rows="2" id="comment" name="query7">{{output2}}</textarea>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</body>
+</html>
