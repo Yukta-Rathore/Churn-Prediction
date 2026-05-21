@@ -13,10 +13,10 @@
 ## 🖼️ Preview
 
 ### Input Form
-![Churn Prediction - Input Form](https://github.com/Yukta-Rathore/Churn-Prediction/blob/main/images/screenshot1.png?raw=true)
+![Churn Prediction - Input Form](https://github.com/Yukta-Rathore/Churn-Prediction/blob/main/images/Screenshot1.png?raw=true)
 
 ### Prediction Output
-![Churn Prediction - Output Section](https://github.com/Yukta-Rathore/Churn-Prediction/blob/main/images/screenshot2.png?raw=true)
+![Churn Prediction - Output Section](https://github.com/Yukta-Rathore/Churn-Prediction/blob/main/images/Screenshot2.png?raw=true)
 
 ---
 
